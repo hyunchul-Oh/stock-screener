@@ -1,3 +1,4 @@
-pykrx==1.0.48
+finance-datareader>=0.9.90
 pandas>=2.0.0
 numpy>=1.24.0
+requests>=2.31.0
