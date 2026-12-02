@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRX 퀀트 단타 스크리너 & AI 매매 컨설팅</title>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent: #38bdf8;
+      --up: #ef4444;     /* 한국 증시 상승: 빨강 */
+      --down: #3b82f6;   /* 한국 증시 하락: 파랑 */
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* 상단 헤더 */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; }
+    .brand p { font-size: 0.8rem; color: var(--text-sub); margin-top: 2px; }
+
+    .api-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .api-box input {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      width: 220px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    /* 메인 레이아웃 */
+    .container {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; padding: 14px; }
+      .api-box input { width: 160px; }
+    }
+
+    /* 좌측 종목 리스트 패널 */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 120px);
+    }
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-sub);
+      border: 1px solid transparent;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .stock-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px;
+    }
+    .stock-item {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      margin-bottom: 6px;
+      background: rgba(30, 41, 59, 0.4);
+      transition: background 0.15s;
+    }
+    .stock-item:hover { background: var(--bg-card); }
+    .stock-item.selected {
+      background: var(--bg-card);
+      border-color: var(--accent);
+    }
+    .stock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .stock-name { font-weight: 700; font-size: 0.95rem; }
+    .stock-ticker { font-size: 0.75rem; color: var(--text-sub); margin-left: 4px; }
+    .stock-price { font-weight: 700; font-size: 0.95rem; }
+    .stock-mid {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .badge-vcp { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .badge-oneil { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-williams { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+
+    /* 우측 상세 패널 */
+    .main-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .detail-title h2 { font-size: 1.4rem; display: inline; }
+    .detail-title span { color: var(--text-sub); font-size: 0.9rem; margin-left: 6px; }
+
+    /* 지표 그리드 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric-box {
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .metric-label { font-size: 0.75rem; color: var(--text-sub); }
+    .metric-val { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
+
+    /* 차트 영역 */
+    #chart-container {
+      width: 100%;
+      height: 380px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 8px;
+    }
+
+    /* AI 컨설팅 패널 */
+    .ai-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .ai-content {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      min-height: 120px;
+      color: #e2e8f0;
+    }
+    .ai-content strong { color: var(--accent); }
+    .notice-bar {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>KRX 퀀트 단타 스크리너</h1>
+    <p id="status-text">데이터 불러오는 중...</p>
+  </div>
+  <div class="api-box">
+    <input type="password" id="gemini-key" placeholder="Gemini API Key 입력" />
+    <button class="btn btn-outline" onclick="saveApiKey()">키 저장</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 좌측: 필터 및 종목 리스트 -->
+  <aside class="sidebar">
+    <div class="filter-tabs">
+      <button class="tab-btn active" onclick="filterStocks('ALL', this)">전체</button>
+      <button class="tab-btn" onclick="filterStocks('Minervini_VCP', this)">미너비니 VCP</button>
+      <button class="tab-btn" onclick="filterStocks('ONeil_Breakout', this)">오닐 돌파</button>
+      <button class="tab-btn" onclick="filterStocks('Williams_Ready', this)">윌리엄스 대기</button>
+    </div>
+    <div class="stock-list" id="stock-list"></div>
+  </aside>
+
+  <!-- 우측: 차트 및 AI 컨설팅 -->
+  <main class="main-panel">
+    <div id="sample-notice" class="notice-bar">
+      현재 data/signals.json 파일을 찾지 못해 테스트용 샘플 데이터를 표시하고 있습니다. GitHub Actions 실행 후 자동으로 실제 데이터로 전환됩니다.
+    </div>
+
+    <section class="card">
+      <div class="detail-header">
+        <div class="detail-title">
+          <h2 id="detail-name">종목을 선택하세요</h2>
+          <span id="detail-ticker"></span>
+        </div>
+        <div id="detail-badges" class="badges"></div>
+      </div>
+
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <div id="chart-container"></div>
+      <div class="chart-legend">
+        <span>실선(빨강): 1차 목표가 (ATR +2.5배)</span>
+        <span>실선(파랑): 기계적 손절가 (ATR -1.5배)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ai-header">
+        <h3>AI 매매 시나리오 컨설팅</h3>
+        <button class="btn" id="ai-run-btn" onclick="runAiConsulting()">AI 매매 전략 분석</button>
+      </div>
+      <div class="ai-content" id="ai-output">
+        종목을 선택한 뒤 상단에 Gemini API 키를 저장하고 [AI 매매 전략 분석] 버튼을 누르면, 해당 종목의 차트 지표와 대가들의 전략 기준을 바탕으로 익일 진입가·손절가·익절 전략을 브리핑해 드립니다.
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  let allStocks = [];
+  let currentFilter = 'ALL';
+  let selectedStock = null;
+  let chart = null;
+
+  const STRATEGY_LABELS = {
+    'Minervini_VCP': { text: '미너비니 VCP', cls: 'badge-vcp' },
+    'ONeil_Breakout': { text: '오닐 거래량돌파', cls: 'badge-oneil' },
+    'Williams_Ready': { text: '래리 윌리엄스', cls: 'badge-williams' }
+  };
+
+  // 초기화
+  window.addEventListener('DOMContentLoaded', async () => {
+    const savedKey = localStorage.getItem('gemini_api_key');
+    if (savedKey) document.getElementById('gemini-key').value = savedKey;
+    await loadData();
+  });
+
+  function saveApiKey() {
+    const key = document.getElementById('gemini-key').value.trim();
+    if (!key) return alert('API 키를 입력해 주세요.');
+    localStorage.setItem('gemini_api_key', key);
+    alert('Gemini API 키가 브라우저에 안전하게 저장되었습니다.');
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch('./data/signals.json?t=' + Date.now());
+      if (!res.ok) throw new Error('JSON not found');
+      const data = await res.json();
+      allStocks = data.stocks || [];
+      document.getElementById('status-text').innerText =
+        `기준일: ${data.market_date} | 업데이트: ${data.updated_at} | 추출: ${data.matched_count}종목`;
+    } catch (e) {
+      document.getElementById('sample-notice').style.display = 'block';
+      document.getElementById('status-text').innerText = '샘플 모드 (실제 데이터 대기 중)';
+      allStocks = getSampleData();
+    }
+    renderStockList();
+    if (allStocks.length > 0) selectStock(allStocks[0]);
+  }
+
+  function filterStocks(strategy, btn) {
+    currentFilter = strategy;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderStockList();
+  }
+
+  function renderStockList() {
+    const listEl = document.getElementById('stock-list');
+    listEl.innerHTML = '';
+
+    const filtered = currentFilter === 'ALL'
+      ? allStocks
+      : allStocks.filter(s => s.strategies.includes(currentFilter));
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<p style="padding:20px; color:#94a3b8; font-size:0.85rem;">해당 조건에 부합하는 종목이 없습니다.</p>';
+      return;
+    }
+
+    filtered.forEach(stock => {
+      const div = document.createElement('div');
+      div.className = 'stock-item' + (selectedStock && selectedStock.ticker === stock.ticker ? ' selected' : '');
+      const changeCls = stock.change_pct >= 0 ? 'up' : 'down';
+      const sign = stock.change_pct > 0 ? '+' : '';
+      const valEok = Math.round(stock.trading_value_krw / 100000000).toLocaleString();
+
+      const badgesHtml = stock.strategies.map(st => {
+        const info = STRATEGY_LABELS[st] || { text: st, cls: '' };
+        return `<span class="badge ${info.cls}">${info.text}</span>`;
+      }).join('');
+
+      div.innerHTML = `
+        <div class="stock-top">
+          <div><span class="stock-name">${stock.name}</span><span class="stock-ticker">${stock.ticker}</span></div>
+          <div class="stock-price ${changeCls}">${stock.close.toLocaleString()}원</div>
+        </div>
+        <div class="stock-mid">
+          <span>거래대금 ${valEok}억</span>
+          <span class="${changeCls}">${sign}${stock.change_pct}%</span>
+        </div>
+        <div class="badges">${badgesHtml}</div>
+      `;
+      div.onclick = () => selectStock(stock);
+      listEl.appendChild(div);
+    });
+  }
+
+  function selectStock(stock) {
+    selectedStock = stock;
+    renderStockList();
+
+    document.getElementById('detail-name').innerText = stock.name;
+    document.getElementById('detail-ticker').innerText = stock.ticker;
+    document.getElementById('detail-badges').innerHTML = stock.strategies.map(st => {
+      const info = STRATEGY_LABELS[st] || { text: st, cls: '' };
+      return `<span class="badge ${info.cls}">${info.text}</span>`;
+    }).join('');
+
+    const m = stock.metrics;
+    const lv = stock.levels;
+    document.getElementById('metrics-grid').innerHTML = `
+      <div class="metric-box">
+        <div class="metric-label">현재가 (종가)</div>
+        <div class="metric-val">${stock.close.toLocaleString()}원</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">RSI (14일)</div>
+        <div class="metric-val">${m.rsi14}</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">거래량 급증 배수</div>
+        <div class="metric-val">${m.vol_ratio}배</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">래리 윌리엄스 돌파폭</div>
+        <div class="metric-val">시가 + ${m.williams_k_offset.toLocaleString()}원</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">1차 목표가 (ATR)</div>
+        <div class="metric-val up">${lv.target_1.toLocaleString()}원</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">기계적 손절가 (ATR)</div>
+        <div class="metric-val down">${lv.stop_loss.toLocaleString()}원</div>
+      </div>
+    `;
+
+    renderChart(stock);
+    document.getElementById('ai-output').innerText =
+      `[${stock.name}] 선택됨. 우측 상단의 [AI 매매 전략 분석] 버튼을 눌러 맞춤 매매 시나리오를 확인하세요.`;
+  }
+
+  function renderChart(stock) {
+    const container = document.getElementById('chart-container');
+    container.innerHTML = '';
+
+    chart = LightweightCharts.createChart(container, {
+      layout: { background: { color: '#0b1120' }, textColor: '#94a3b8' },
+      grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor: '#334155' },
+      timeScale: { borderColor: '#334155' }
+    });
+
+    const candleSeries = chart.addCandlestickSeries({
+      upColor: '#ef4444',
+      downColor: '#3b82f6',
+      borderVisible: false,
+      wickUpColor: '#ef4444',
+      wickDownColor: '#3b82f6'
+    });
+
+    candleSeries.setData(stock.chart.map(d => ({
+      time: d.time, open: d.open, high: d.high, low: d.low, close: d.close
+    })));
+
+    // 목표가 및 손절가 수평선 추가
+    candleSeries.createPriceLine({
+      price: stock.levels.target_1,
+      color: '#ef4444',
+      lineWidth: 2,
+      lineStyle: LightweightCharts.LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: '1차 목표가'
+    });
+
+    candleSeries.createPriceLine({
+      price: stock.levels.stop_loss,
+      color: '#3b82f6',
+      lineWidth: 2,
+      lineStyle: LightweightCharts.LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: '손절가'
+    });
+
+    // 거래량 히스토그램
+    const volumeSeries = chart.addHistogramSeries({
+      priceFormat: { type: 'volume' },
+      priceScaleId: ''
+    });
+    volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    volumeSeries.setData(stock.chart.map(d => ({
+      time: d.time,
+      value: d.volume,
+      color: d.close >= d.open ? 'rgba(239, 68, 68, 0.35)' : 'rgba(59, 130, 246, 0.35)'
+    })));
+
+    chart.timeScale().fitContent();
+  }
+
+  async function runAiConsulting() {
+    if (!selectedStock) return alert('먼저 종목을 선택해 주세요.');
+    const apiKey = document.getElementById('gemini-key').value.trim();
+    if (!apiKey) return alert('우측 상단에 Gemini API 키를 입력하고 [키 저장]을 눌러주세요.');
+
+    const outputEl = document.getElementById('ai-output');
+    const btn = document.getElementById('ai-run-btn');
+    btn.disabled = true;
+    outputEl.innerText = `[${selectedStock.name}] 기술적 지표와 차트 패턴을 분석하고 있습니다...`;
+
+    const prompt = `
+당신은 한국 주식 시장 단타 및 단기 스윙 전문 퀀트 트레이더입니다.
+아래 종목의 일봉 데이터를 바탕으로 다음 영업일 실전 매매 컨설팅 리포트를 작성해 주세요.
+
+[종목 정보]
+- 종목명: ${selectedStock.name} (${selectedStock.ticker})
+- 현재가(종가): ${selectedStock.close.toLocaleString()}원 (등락률: ${selectedStock.change_pct}%)
+- 포착된 대가 전략: ${selectedStock.strategies.join(', ')}
+- RSI(14): ${selectedStock.metrics.rsi14}
+- 20일 평균 대비 거래량 배수: ${selectedStock.metrics.vol_ratio}배
+- 20일 이동평균선: ${selectedStock.metrics.ma20.toLocaleString()}원 / 50일선: ${selectedStock.metrics.ma50.toLocaleString()}원
+- 래리 윌리엄스 익일 변동성 돌파 기준폭: 익일 시가 + ${selectedStock.metrics.williams_k_offset.toLocaleString()}원
+- 시스템 산출 1차 목표가: ${selectedStock.levels.target_1.toLocaleString()}원
+- 시스템 산출 기계적 손절가: ${selectedStock.levels.stop_loss.toLocaleString()}원
+
+[출력 형식 - 간결하고 실전적으로 작성]
+1. 포착 전략 해석: 왜 이 종목이 해당 대가들의 차트 조건에 걸렸는지 핵심 근거 2줄
+2. 익일 진입 시나리오: 시가 갭상승/보합/갭하락 시 각각 어떻게 대응할지 구체적 가격 기준 제시
+3. 익절 및 손절 원칙: 분할 익절 구간과 손절가 이탈 시 기계적 대응 원칙
+4. 주의할 리스크: 현재 지표(RSI, 거래량, 이격도 등)상 경계해야 할 점 1~2가지
+`;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message);
+      const text = json.candidates[0].content.parts[0].text;
+      outputEl.innerText = text;
+    } catch (err) {
+      outputEl.innerText = `AI 분석 오류 발생: ${err.message}\n(API 키가 올바른지 확인해 주세요.)`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function getSampleData() {
+    const base = 75000;
+    const chart = [];
+    for (let i = 30; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const open = base + Math.round((Math.random() - 0.45) * 2000);
+      const close = open + Math.round((Math.random() - 0.42) * 2500);
+      chart.push({
+        time: d.toISOString().split('T')[0],
+        open,
+        high: Math.max(open, close) + 800,
+        low: Math.min(open, close) - 700,
+        close,
+        volume: Math.round(500000 + Math.random() * 1200000)
+      });
+    }
+    return [{
+      ticker: '005930',
+      name: '샘플종목(테스트)',
+      close: chart[chart.length - 1].close,
+      change_pct: 3.45,
+      trading_value_krw: 450000000000,
+      strategies: ['Minervini_VCP', 'ONeil_Breakout'],
+      metrics: { rsi14: 62.4, vol_ratio: 2.15, atr14: 1800, ma20: 74200, ma50: 71800, williams_k_offset: 1100 },
+      levels: { stop_loss: chart[chart.length - 1].close - 2700, target_1: chart[chart.length - 1].close + 4500 },
+      chart
+    }];
+  }
+</script>
+</body>
+</html>
