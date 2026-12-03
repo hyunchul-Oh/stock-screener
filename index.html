@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KRX 퀀트 단타 스크리너</title>
 
-  <!-- PWA & 주소창 제거 설정 -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -26,6 +25,7 @@
       --accent: #38bdf8;
       --up: #ef4444;
       --down: #3b82f6;
+      --green: #10b981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -54,35 +54,30 @@
     .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.5px; }
     .brand p { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
 
-    .api-box { display: flex; gap: 6px; align-items: center; }
-    .api-box input {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      width: 190px;
-    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
     .btn {
       background: var(--accent);
       color: #0f172a;
       border: none;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 6px;
       font-weight: 600;
       font-size: 0.85rem;
       cursor: pointer;
       white-space: nowrap;
     }
-    .btn:active { opacity: 0.8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-outline {
       background: transparent;
       color: var(--text-main);
       border: 1px solid var(--border);
     }
+    .btn-refresh {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
 
-    /* 데스크톱 & 태블릿 가로 모드 */
     .container {
       display: grid;
       grid-template-columns: 320px 1fr;
@@ -124,12 +119,7 @@
       border-color: var(--accent);
       font-weight: 600;
     }
-    .stock-list {
-      overflow-y: auto;
-      flex: 1;
-      padding: 8px;
-      -webkit-overflow-scrolling: touch;
-    }
+    .stock-list { overflow-y: auto; flex: 1; padding: 8px; -webkit-overflow-scrolling: touch; }
     .stock-item {
       padding: 12px;
       border-radius: 8px;
@@ -138,21 +128,12 @@
       margin-bottom: 6px;
       background: rgba(30, 41, 59, 0.45);
     }
-    .stock-item.selected {
-      background: var(--bg-card);
-      border-color: var(--accent);
-    }
+    .stock-item.selected { background: var(--bg-card); border-color: var(--accent); }
     .stock-top { display: flex; justify-content: space-between; align-items: baseline; }
     .stock-name { font-weight: 700; font-size: 0.95rem; }
     .stock-ticker { font-size: 0.75rem; color: var(--text-sub); margin-left: 4px; }
     .stock-price { font-weight: 700; font-size: 0.95rem; }
-    .stock-mid {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--text-sub);
-      margin-top: 4px;
-    }
+    .stock-mid { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-sub); margin-top: 4px; }
     .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
     .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
     .badge-vcp { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
@@ -163,90 +144,59 @@
     .down { color: var(--down); }
 
     .main-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-    }
-    .detail-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .detail-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .detail-title h2 { font-size: 1.3rem; display: inline; }
     .detail-title span { color: var(--text-sub); font-size: 0.88rem; margin-left: 6px; }
 
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .metric-box {
-      background: var(--bg-card);
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(51, 65, 85, 0.6);
-    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .metric-box { background: var(--bg-card); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(51, 65, 85, 0.6); }
     .metric-label { font-size: 0.72rem; color: var(--text-sub); }
     .metric-val { font-size: 1rem; font-weight: 700; margin-top: 3px; }
 
-    #chart-container {
-      width: 100%;
-      height: 360px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.76rem;
-      color: var(--text-sub);
-      margin-top: 8px;
+    #chart-container { width: 100%; height: 360px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.76rem; color: var(--text-sub); margin-top: 8px; }
+
+    .ai-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .ai-content {
+      background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; font-size: 0.9rem; white-space: pre-wrap; min-height: 110px; color: #e2e8f0; word-break: keep-all;
     }
 
-    .ai-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .ai-content {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
+    .status-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 10px 14px;
       border-radius: 8px;
-      padding: 14px;
-      font-size: 0.9rem;
-      white-space: pre-wrap;
-      min-height: 110px;
-      color: #e2e8f0;
-      word-break: keep-all;
-    }
-    .notice-bar {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       display: none;
     }
 
-    /* 태블릿 세로 & 스마트폰 최적화 */
+    /* 설정 모달 */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+      display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; width: 100%; max-width: 440px;
+    }
+    .modal h3 { font-size: 1.1rem; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 4px; }
+    .form-group input {
+      width: 100%; background: var(--bg-main); border: 1px solid var(--border);
+      color: var(--text-main); padding: 9px 12px; border-radius: 6px; font-size: 0.88rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
     @media (max-width: 900px) {
       .container { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
       .sidebar { max-height: 300px; }
       #chart-container { height: 290px; }
       header { padding: 12px 14px; }
-      .api-box { width: 100%; }
-      .api-box input { flex: 1; width: auto; }
     }
   </style>
 </head>
@@ -257,9 +207,9 @@
     <h1>KRX 퀀트 단타 스크리너</h1>
     <p id="status-text">데이터 불러오는 중...</p>
   </div>
-  <div class="api-box">
-    <input type="password" id="gemini-key" autocomplete="new-password" placeholder="Gemini API Key 입력" />
-    <button class="btn btn-outline" onclick="saveApiKey()">키 저장</button>
+  <div class="header-actions">
+    <button class="btn btn-refresh" id="refresh-btn" onclick="triggerDataUpdate()">🔄 데이터 즉시 갱신</button>
+    <button class="btn btn-outline" onclick="openSettings()">⚙️ 설정</button>
   </div>
 </header>
 
@@ -275,9 +225,7 @@
   </aside>
 
   <main class="main-panel">
-    <div id="sample-notice" class="notice-bar">
-      현재 data/signals.json 파일을 찾지 못해 테스트용 샘플 데이터를 표시하고 있습니다.
-    </div>
+    <div id="update-banner" class="status-banner"></div>
 
     <section class="card">
       <div class="detail-header">
@@ -302,25 +250,47 @@
         <button class="btn" id="ai-run-btn" onclick="runAiConsulting()">AI 매매 전략 분석</button>
       </div>
       <div class="ai-content" id="ai-output">
-        종목을 선택한 뒤 [AI 매매 전략 분석] 버튼을 누르면 익일 진입가·손절가·익절 전략을 브리핑해 드립니다.
+        종목을 선택한 뒤 [AI 매매 전략 분석] 버튼을 눌러 맞춤 매매 시나리오를 확인하세요.
       </div>
     </section>
   </main>
 </div>
 
+<!-- 설정 모달 -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <h3>API 및 자동 갱신 설정</h3>
+    <div class="form-group">
+      <label>Gemini API Key (AI 매매 컨설팅용)</label>
+      <input type="password" id="input-gemini-key" autocomplete="new-password" placeholder="AIzaSy..." />
+    </div>
+    <div class="form-group">
+      <label>GitHub Token (데이터 즉시 갱신 버튼용)</label>
+      <input type="password" id="input-gh-token" autocomplete="new-password" placeholder="github_pat_..." />
+    </div>
+    <div class="form-group">
+      <label>GitHub 저장소 (자동 인식됨: 아이디/저장소명)</label>
+      <input type="text" id="input-gh-repo" placeholder="예: myid/stock-screener" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeSettings()">닫기</button>
+      <button class="btn" onclick="saveSettings()">저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // PWA 서비스 워커 등록
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
 
   let allStocks = [];
   let currentFilter = 'ALL';
   let selectedStock = null;
+  let lastUpdatedAt = '';
   let chart = null;
   let chartResizeObserver = null;
+  let pollTimer = null;
 
   const STRATEGY_LABELS = {
     'Minervini_VCP': { text: '미너비니 VCP', cls: 'badge-vcp' },
@@ -329,33 +299,125 @@
   };
 
   window.addEventListener('DOMContentLoaded', async () => {
-    const savedKey = localStorage.getItem('gemini_api_key');
-    if (savedKey) document.getElementById('gemini-key').value = savedKey;
+    detectRepoName();
     await loadData();
   });
 
-  function saveApiKey() {
-    const key = document.getElementById('gemini-key').value.trim();
-    if (!key) return alert('API 키를 입력해 주세요.');
-    localStorage.setItem('gemini_api_key', key);
-    alert('Gemini API 키가 기기에 저장되었습니다.');
+  function detectRepoName() {
+    if (!localStorage.getItem('gh_repo') && window.location.hostname.endsWith('github.io')) {
+      const owner = window.location.hostname.split('.')[0];
+      const repo = window.location.pathname.split('/').filter(Boolean)[0] || 'stock-screener';
+      localStorage.setItem('gh_repo', `${owner}/${repo}`);
+    }
+  }
+
+  function openSettings() {
+    document.getElementById('input-gemini-key').value = localStorage.getItem('gemini_api_key') || '';
+    document.getElementById('input-gh-token').value = localStorage.getItem('gh_token') || '';
+    document.getElementById('input-gh-repo').value = localStorage.getItem('gh_repo') || '';
+    document.getElementById('settings-modal').classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('settings-modal').classList.remove('open');
+  }
+
+  function saveSettings() {
+    localStorage.setItem('gemini_api_key', document.getElementById('input-gemini-key').value.trim());
+    localStorage.setItem('gh_token', document.getElementById('input-gh-token').value.trim());
+    localStorage.setItem('gh_repo', document.getElementById('input-gh-repo').value.trim());
+    closeSettings();
+    alert('설정이 기기에 저장되었습니다.');
   }
 
   async function loadData() {
     try {
-      const res = await fetch('./data/signals.json?t=' + Date.now());
+      const res = await fetch('./data/signals.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('JSON not found');
       const data = await res.json();
       allStocks = data.stocks || [];
+      lastUpdatedAt = data.updated_at || '';
       document.getElementById('status-text').innerText =
-        `기준일: ${data.market_date} | 추출: ${data.matched_count}종목`;
+        `기준일: ${data.market_date} | 갱신: ${lastUpdatedAt} | ${data.matched_count}종목`;
     } catch (e) {
-      document.getElementById('sample-notice').style.display = 'block';
-      document.getElementById('status-text').innerText = '샘플 모드';
-      allStocks = getSampleData();
+      document.getElementById('status-text').innerText = '데이터 대기 중';
+      allStocks = [];
     }
     renderStockList();
     if (allStocks.length > 0) selectStock(allStocks[0]);
+  }
+
+  async function triggerDataUpdate() {
+    const token = localStorage.getItem('gh_token');
+    const repo = localStorage.getItem('gh_repo');
+    if (!token || !repo) {
+      alert('먼저 [⚙️ 설정]에서 GitHub Token과 저장소 이름을 입력해 주세요.');
+      openSettings();
+      return;
+    }
+
+    const btn = document.getElementById('refresh-btn');
+    const banner = document.getElementById('update-banner');
+    btn.disabled = true;
+    btn.innerText = '⏳ 수집 요청 중...';
+    banner.style.display = 'block';
+    banner.innerText = 'GitHub 서버에 최신 주가 데이터 수집을 요청하고 있습니다...';
+
+    try {
+      const url = `https://api.github.com/repos/${repo}/actions/workflows/daily_scan.yml/dispatches`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ ref: 'main' })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status} 오류 (토큰 권한을 확인하세요)`);
+      }
+
+      const prevUpdated = lastUpdatedAt;
+      banner.innerText = '✅ 최신 데이터 수집이 시작되었습니다! 완료까지 약 1~2분 걸리며, 끝나면 자동으로 화면이 갱신됩니다.';
+      btn.innerText = '⏳ 수집 중 (1~2분)...';
+
+      // 15초마다 새 데이터 반영 여부 체크 (최대 4분)
+      let attempts = 0;
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        attempts++;
+        try {
+          const check = await fetch('./data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+          if (check.ok) {
+            const json = await check.json();
+            if (json.updated_at && json.updated_at !== prevUpdated) {
+              clearInterval(pollTimer);
+              await loadData();
+              banner.innerText = `🎉 최신 데이터(${json.market_date})로 업데이트가 완료되었습니다!`;
+              btn.disabled = false;
+              btn.innerText = '🔄 데이터 즉시 갱신';
+              setTimeout(() => { banner.style.display = 'none'; }, 5000);
+              return;
+            }
+          }
+        } catch (_) {}
+
+        if (attempts >= 16) {
+          clearInterval(pollTimer);
+          banner.innerText = '수집은 백그라운드에서 진행 중입니다. 잠시 후 페이지를 새로고침해 주세요.';
+          btn.disabled = false;
+          btn.innerText = '🔄 데이터 즉시 갱신';
+        }
+      }, 15000);
+
+    } catch (err) {
+      banner.innerText = `❌ 갱신 요청 실패: ${err.message}`;
+      btn.disabled = false;
+      btn.innerText = '🔄 데이터 즉시 갱신';
+    }
   }
 
   function filterStocks(strategy, btn) {
@@ -475,7 +537,6 @@
 
     chart.timeScale().fitContent();
 
-    // 태블릿 가로/세로 회전 시 차트 크기 자동 맞춤
     chartResizeObserver = new ResizeObserver(entries => {
       if (entries.length === 0 || !chart) return;
       const { width, height } = entries[0].contentRect;
@@ -486,8 +547,12 @@
 
   async function runAiConsulting() {
     if (!selectedStock) return alert('먼저 종목을 선택해 주세요.');
-    const apiKey = document.getElementById('gemini-key').value.trim();
-    if (!apiKey) return alert('우측 상단에 Gemini API 키를 입력하고 [키 저장]을 눌러주세요.');
+    const apiKey = localStorage.getItem('gemini_api_key');
+    if (!apiKey) {
+      alert('먼저 [⚙️ 설정]에서 Gemini API 키를 입력해 주세요.');
+      openSettings();
+      return;
+    }
 
     const outputEl = document.getElementById('ai-output');
     const btn = document.getElementById('ai-run-btn');
@@ -532,30 +597,6 @@
       btn.disabled = false;
     }
   }
-
-  function getSampleData() {
-    const base = 75000, chart = [];
-    for (let i = 30; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      const open = base + Math.round((Math.random() - 0.45) * 2000);
-      const close = open + Math.round((Math.random() - 0.42) * 2500);
-      chart.push({
-        time: d.toISOString().split('T')[0], open,
-        high: Math.max(open, close) + 800, low: Math.min(open, close) - 700,
-        close, volume: Math.round(500000 + Math.random() * 1200000)
-      });
-    }
-    return [{
-      ticker: '005930', name: '샘플종목(테스트)', close: chart[chart.length - 1].close,
-      change_pct: 3.45, trading_value_krw: 450000000000,
-      strategies: ['Minervini_VCP', 'ONeil_Breakout'],
-      metrics: { rsi14: 62.4, vol_ratio: 2.15, atr14: 1800, ma20: 74200, ma50: 71800, williams_k_offset: 1100 },
-      levels: { stop_loss: chart[chart.length - 1].close - 2700, target_1: chart[chart.length - 1].close + 4500 },
-      chart
-    }];
-  }
 </script>
-</body>
-</html>
 </body>
 </html>
