@@ -26,6 +26,7 @@
       --up: #ef4444;
       --down: #3b82f6;
       --green: #10b981;
+      --warn: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +42,7 @@
     header {
       background-color: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -52,30 +53,46 @@
       z-index: 20;
     }
     .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.5px; }
-    .brand p { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
+    .brand p { font-size: 0.76rem; color: var(--text-sub); margin-top: 2px; }
+
+    .nav-tabs { display: flex; gap: 6px; background: var(--bg-main); padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
+    .nav-btn {
+      background: transparent; color: var(--text-sub); border: none;
+      padding: 7px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-btn.active { background: var(--bg-card); color: var(--text-main); }
+    .alert-dot {
+      background: var(--up); color: #fff; font-size: 0.7rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 99px; display: none;
+    }
 
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .btn {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
+      background: var(--accent); color: #0f172a; border: none;
+      padding: 8px 13px; border-radius: 6px; font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; white-space: nowrap;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-outline {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-    .btn-refresh {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.4);
+    .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-refresh { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .btn-buy { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .btn-sell { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* 상단 매도 사인 긴급 알람 배너 */
+    #sell-alarm-bar {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.25), rgba(245, 158, 11, 0.2));
+      border-bottom: 1px solid rgba(239, 68, 68, 0.6);
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #fecaca;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
     }
 
     .container {
@@ -86,47 +103,30 @@
       max-width: 1600px;
       margin: 0 auto;
     }
+    .note-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: none;
+    }
 
     .sidebar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      max-height: calc(100vh - 105px);
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px;
+      display: flex; flex-direction: column; max-height: calc(100vh - 115px);
     }
     .filter-tabs {
-      display: flex;
-      gap: 6px;
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      display: flex; gap: 6px; padding: 10px; border-bottom: 1px solid var(--border);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
     }
     .tab-btn {
-      background: var(--bg-card);
-      color: var(--text-sub);
-      border: 1px solid transparent;
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      white-space: nowrap;
+      background: var(--bg-card); color: var(--text-sub); border: 1px solid transparent;
+      padding: 7px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
     }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: var(--accent); font-weight: 600; }
     .stock-list { overflow-y: auto; flex: 1; padding: 8px; -webkit-overflow-scrolling: touch; }
     .stock-item {
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      margin-bottom: 6px;
-      background: rgba(30, 41, 59, 0.45);
+      padding: 12px; border-radius: 8px; border: 1px solid transparent;
+      cursor: pointer; margin-bottom: 6px; background: rgba(30, 41, 59, 0.45);
     }
     .stock-item.selected { background: var(--bg-card); border-color: var(--accent); }
     .stock-top { display: flex; justify-content: space-between; align-items: baseline; }
@@ -139,13 +139,14 @@
     .badge-vcp { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
     .badge-oneil { background: rgba(239, 68, 68, 0.2); color: #f87171; }
     .badge-williams { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-held { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
 
     .up { color: var(--up); }
     .down { color: var(--down); }
 
     .main-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .detail-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .detail-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .detail-title h2 { font-size: 1.3rem; display: inline; }
     .detail-title span { color: var(--text-sub); font-size: 0.88rem; margin-left: 6px; }
 
@@ -154,49 +155,65 @@
     .metric-label { font-size: 0.72rem; color: var(--text-sub); }
     .metric-val { font-size: 1rem; font-weight: 700; margin-top: 3px; }
 
-    #chart-container { width: 100%; height: 360px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    #chart-container { width: 100%; height: 350px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
     .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.76rem; color: var(--text-sub); margin-top: 8px; }
 
     .ai-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .ai-content {
       background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px; font-size: 0.9rem; white-space: pre-wrap; min-height: 110px; color: #e2e8f0; word-break: keep-all;
+      padding: 14px; font-size: 0.9rem; white-space: pre-wrap; min-height: 100px; color: #e2e8f0; word-break: keep-all;
     }
 
     .status-banner {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      display: none;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; display: none;
     }
 
-    /* 설정 모달 */
+    /* 주식노트 전용 스타일 */
+    .note-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .note-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+    .note-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .note-card.signal-profit { border: 2px solid var(--up); box-shadow: 0 0 14px rgba(239, 68, 68, 0.25); }
+    .note-card.signal-loss { border: 2px solid var(--down); box-shadow: 0 0 14px rgba(59, 130, 246, 0.25); }
+    .signal-tag {
+      padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-align: center;
+    }
+    .signal-tag.profit { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .signal-tag.loss { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .note-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.84rem; background: var(--bg-card); padding: 10px; border-radius: 8px; }
+    .note-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+
+    /* 모달 */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
     }
     .modal-overlay.open { display: flex; }
     .modal {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px; width: 100%; max-width: 440px;
+      padding: 20px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
     }
     .modal h3 { font-size: 1.1rem; margin-bottom: 14px; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 4px; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--text-sub); margin-bottom: 4px; }
     .form-group input {
       width: 100%; background: var(--bg-main); border: 1px solid var(--border);
       color: var(--text-main); padding: 9px 12px; border-radius: 6px; font-size: 0.88rem;
     }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     @media (max-width: 900px) {
       .container { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
-      .sidebar { max-height: 300px; }
-      #chart-container { height: 290px; }
-      header { padding: 12px 14px; }
+      .sidebar { max-height: 290px; }
+      #chart-container { height: 280px; }
+      header { padding: 10px 14px; }
+      .note-container { padding: 12px; }
+      .note-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -207,13 +224,28 @@
     <h1>KRX 퀀트 단타 스크리너</h1>
     <p id="status-text">데이터 불러오는 중...</p>
   </div>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="nav-screener" onclick="switchView('screener')">📊 스크리너</button>
+    <button class="nav-btn" id="nav-note" onclick="switchView('note')">
+      📒 주식노트 <span class="alert-dot" id="alarm-count-badge">0</span>
+    </button>
+  </div>
+
   <div class="header-actions">
-    <button class="btn btn-refresh" id="refresh-btn" onclick="triggerDataUpdate()">🔄 데이터 즉시 갱신</button>
+    <button class="btn btn-refresh" id="refresh-btn" onclick="triggerDataUpdate()">🔄 갱신</button>
     <button class="btn btn-outline" onclick="openSettings()">⚙️ 설정</button>
   </div>
 </header>
 
-<div class="container">
+<!-- 익절/손절 도달 시 최상단 긴급 알람 배너 -->
+<div id="sell-alarm-bar" onclick="switchView('note')">
+  <span id="sell-alarm-text"></span>
+  <span style="font-size:0.78rem; text-decoration:underline;">주식노트에서 확인 →</span>
+</div>
+
+<!-- 화면 1: 스크리너 -->
+<div class="container" id="view-screener">
   <aside class="sidebar">
     <div class="filter-tabs">
       <button class="tab-btn active" onclick="filterStocks('ALL', this)">전체</button>
@@ -229,11 +261,14 @@
 
     <section class="card">
       <div class="detail-header">
-        <div class="detail-title">
-          <h2 id="detail-name">종목을 선택하세요</h2>
-          <span id="detail-ticker"></span>
+        <div>
+          <div class="detail-title">
+            <h2 id="detail-name">종목을 선택하세요</h2>
+            <span id="detail-ticker"></span>
+          </div>
+          <div id="detail-badges" class="badges"></div>
         </div>
-        <div id="detail-badges" class="badges"></div>
+        <button class="btn btn-buy" id="btn-add-note" onclick="openBuyModalFromScreener()">+ 매수 기록 (주식노트)</button>
       </div>
 
       <div class="metrics-grid" id="metrics-grid"></div>
@@ -256,7 +291,91 @@
   </main>
 </div>
 
-<!-- 설정 모달 -->
+<!-- 화면 2: 주식노트 -->
+<div class="note-container" id="view-note">
+  <div class="note-summary" id="note-summary"></div>
+
+  <div class="note-toolbar">
+    <div class="filter-tabs" style="border:none; padding:0;">
+      <button class="tab-btn active" id="note-tab-active" onclick="switchNoteTab('active')">보유 중</button>
+      <button class="tab-btn" id="note-tab-closed" onclick="switchNoteTab('closed')">매도 완료</button>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline btn-sm" onclick="requestNotificationPermission()">🔔 알람 허용</button>
+      <button class="btn btn-sm" onclick="openManualBuyModal()">+ 직접 종목 추가</button>
+    </div>
+  </div>
+
+  <div class="note-grid" id="note-grid"></div>
+</div>
+
+<!-- 모달 1: 매수 기록 / 가격 수정 -->
+<div class="modal-overlay" id="buy-modal">
+  <div class="modal">
+    <h3 id="buy-modal-title">매수 기록 (주식노트)</h3>
+    <input type="hidden" id="note-edit-id" />
+    <div class="form-row">
+      <div class="form-group">
+        <label>종목명</label>
+        <input type="text" id="note-name" placeholder="예: 삼성전자" />
+      </div>
+      <div class="form-group">
+        <label>종목코드 (6자리)</label>
+        <input type="text" id="note-ticker" placeholder="예: 005930" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>매수가 (원) - 당일 종가 자동입력</label>
+        <input type="number" id="note-buy-price" />
+      </div>
+      <div class="form-group">
+        <label>수량 (주)</label>
+        <input type="number" id="note-qty" value="1" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="up">목표 익절가 (원)</label>
+        <input type="number" id="note-target-price" />
+      </div>
+      <div class="form-group">
+        <label class="down">기계적 손절가 (원)</label>
+        <input type="number" id="note-stop-price" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>메모 (매수 근거 등)</label>
+      <input type="text" id="note-memo" placeholder="예: 오닐 거래량 돌파 진입" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('buy-modal')">취소</button>
+      <button class="btn" onclick="saveNoteItem()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 2: 매도 처리 -->
+<div class="modal-overlay" id="sell-modal">
+  <div class="modal">
+    <h3 id="sell-modal-title">매도 처리</h3>
+    <input type="hidden" id="sell-note-id" />
+    <div class="form-group">
+      <label>매도가 (원) - 최신 종가 자동입력 (수정 가능)</label>
+      <input type="number" id="sell-price" />
+    </div>
+    <div class="form-group">
+      <label>매도 메모</label>
+      <input type="text" id="sell-memo" placeholder="예: 1차 목표가 도달 익절" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('sell-modal')">취소</button>
+      <button class="btn btn-sell" onclick="confirmSell()">매도 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 3: 설정 -->
 <div class="modal-overlay" id="settings-modal">
   <div class="modal">
     <h3>API 및 자동 갱신 설정</h3>
@@ -269,11 +388,11 @@
       <input type="password" id="input-gh-token" autocomplete="new-password" placeholder="github_pat_..." />
     </div>
     <div class="form-group">
-      <label>GitHub 저장소 (자동 인식됨: 아이디/저장소명)</label>
+      <label>GitHub 저장소 (아이디/저장소명)</label>
       <input type="text" id="input-gh-repo" placeholder="예: myid/stock-screener" />
     </div>
     <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeSettings()">닫기</button>
+      <button class="btn btn-outline" onclick="closeModal('settings-modal')">닫기</button>
       <button class="btn" onclick="saveSettings()">저장</button>
     </div>
   </div>
@@ -285,9 +404,12 @@
   }
 
   let allStocks = [];
+  let allPrices = {};
+  let marketDate = '';
+  let lastUpdatedAt = '';
   let currentFilter = 'ALL';
   let selectedStock = null;
-  let lastUpdatedAt = '';
+  let currentNoteTab = 'active';
   let chart = null;
   let chartResizeObserver = null;
   let pollTimer = null;
@@ -311,6 +433,33 @@
     }
   }
 
+  function getNotes() {
+    try { return JSON.parse(localStorage.getItem('stock_notes_v1') || '[]'); }
+    catch { return []; }
+  }
+  function saveNotes(notes) {
+    localStorage.setItem('stock_notes_v1', JSON.stringify(notes));
+    checkAlarmsAndRenderNotes();
+    renderStockList();
+  }
+
+  function switchView(view) {
+    document.getElementById('view-screener').style.display = view === 'screener' ? 'grid' : 'none';
+    document.getElementById('view-note').style.display = view === 'note' ? 'block' : 'none';
+    document.getElementById('nav-screener').classList.toggle('active', view === 'screener');
+    document.getElementById('nav-note').classList.toggle('active', view === 'note');
+    if (view === 'note') checkAlarmsAndRenderNotes();
+  }
+
+  function switchNoteTab(tab) {
+    currentNoteTab = tab;
+    document.getElementById('note-tab-active').classList.toggle('active', tab === 'active');
+    document.getElementById('note-tab-closed').classList.toggle('active', tab === 'closed');
+    checkAlarmsAndRenderNotes();
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
   function openSettings() {
     document.getElementById('input-gemini-key').value = localStorage.getItem('gemini_api_key') || '';
     document.getElementById('input-gh-token').value = localStorage.getItem('gh_token') || '';
@@ -318,16 +467,12 @@
     document.getElementById('settings-modal').classList.add('open');
   }
 
-  function closeSettings() {
-    document.getElementById('settings-modal').classList.remove('open');
-  }
-
   function saveSettings() {
     localStorage.setItem('gemini_api_key', document.getElementById('input-gemini-key').value.trim());
     localStorage.setItem('gh_token', document.getElementById('input-gh-token').value.trim());
     localStorage.setItem('gh_repo', document.getElementById('input-gh-repo').value.trim());
-    closeSettings();
-    alert('설정이 기기에 저장되었습니다.');
+    closeModal('settings-modal');
+    alert('설정이 저장되었습니다.');
   }
 
   async function loadData() {
@@ -336,15 +481,249 @@
       if (!res.ok) throw new Error('JSON not found');
       const data = await res.json();
       allStocks = data.stocks || [];
+      allPrices = data.all_prices || {};
+      allStocks.forEach(s => { allPrices[s.ticker] = s.close; });
+      marketDate = data.market_date || '';
       lastUpdatedAt = data.updated_at || '';
       document.getElementById('status-text').innerText =
-        `기준일: ${data.market_date} | 갱신: ${lastUpdatedAt} | ${data.matched_count}종목`;
+        `기준일: ${marketDate} | 갱신: ${lastUpdatedAt} | ${data.matched_count}종목`;
     } catch (e) {
       document.getElementById('status-text').innerText = '데이터 대기 중';
       allStocks = [];
     }
     renderStockList();
     if (allStocks.length > 0) selectStock(allStocks[0]);
+    checkAlarmsAndRenderNotes(true);
+  }
+
+  /* 주식노트: 매수 기록 모달 열기 (스크리너에서) */
+  function openBuyModalFromScreener() {
+    if (!selectedStock) return alert('먼저 종목을 선택하세요.');
+    document.getElementById('buy-modal-title').innerText = '매수 기록 (종가 자동입력)';
+    document.getElementById('note-edit-id').value = '';
+    document.getElementById('note-name').value = selectedStock.name;
+    document.getElementById('note-ticker').value = selectedStock.ticker;
+    document.getElementById('note-buy-price').value = selectedStock.close;
+    document.getElementById('note-qty').value = 1;
+    document.getElementById('note-target-price').value = selectedStock.levels.target_1;
+    document.getElementById('note-stop-price').value = selectedStock.levels.stop_loss;
+    document.getElementById('note-memo').value = selectedStock.strategies.map(s => STRATEGY_LABELS[s]?.text || s).join(', ');
+    document.getElementById('buy-modal').classList.add('open');
+  }
+
+  function openManualBuyModal() {
+    document.getElementById('buy-modal-title').innerText = '직접 매수 종목 추가';
+    document.getElementById('note-edit-id').value = '';
+    document.getElementById('note-name').value = '';
+    document.getElementById('note-ticker').value = '';
+    document.getElementById('note-buy-price').value = '';
+    document.getElementById('note-qty').value = 1;
+    document.getElementById('note-target-price').value = '';
+    document.getElementById('note-stop-price').value = '';
+    document.getElementById('note-memo').value = '';
+    document.getElementById('buy-modal').classList.add('open');
+  }
+
+  function openEditNoteModal(id) {
+    const item = getNotes().find(n => n.id === id);
+    if (!item) return;
+    document.getElementById('buy-modal-title').innerText = '매수가 / 익절·손절가 수정';
+    document.getElementById('note-edit-id').value = item.id;
+    document.getElementById('note-name').value = item.name;
+    document.getElementById('note-ticker').value = item.ticker;
+    document.getElementById('note-buy-price').value = item.buyPrice;
+    document.getElementById('note-qty').value = item.qty || 1;
+    document.getElementById('note-target-price').value = item.targetPrice;
+    document.getElementById('note-stop-price').value = item.stopPrice;
+    document.getElementById('note-memo').value = item.memo || '';
+    document.getElementById('buy-modal').classList.add('open');
+  }
+
+  function saveNoteItem() {
+    const id = document.getElementById('note-edit-id').value;
+    const name = document.getElementById('note-name').value.trim();
+    const ticker = document.getElementById('note-ticker').value.trim();
+    const buyPrice = Number(document.getElementById('note-buy-price').value);
+    const qty = Number(document.getElementById('note-qty').value) || 1;
+    const targetPrice = Number(document.getElementById('note-target-price').value);
+    const stopPrice = Number(document.getElementById('note-stop-price').value);
+    const memo = document.getElementById('note-memo').value.trim();
+
+    if (!name || !buyPrice) return alert('종목명과 매수가를 입력해 주세요.');
+
+    const notes = getNotes();
+    if (id) {
+      const idx = notes.findIndex(n => n.id === id);
+      if (idx > -1) {
+        notes[idx] = { ...notes[idx], name, ticker, buyPrice, qty, targetPrice, stopPrice, memo };
+      }
+    } else {
+      notes.unshift({
+        id: 'n_' + Date.now(),
+        name, ticker, buyPrice, qty, targetPrice, stopPrice, memo,
+        buyDate: marketDate || new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+        status: 'active',
+        sellPrice: null,
+        sellDate: null
+      });
+    }
+    saveNotes(notes);
+    closeModal('buy-modal');
+    alert(`[${name}] 주식노트에 저장되었습니다.`);
+  }
+
+  function openSellModal(id) {
+    const item = getNotes().find(n => n.id === id);
+    if (!item) return;
+    const latestPrice = allPrices[item.ticker] || item.buyPrice;
+    document.getElementById('sell-modal-title').innerText = `[${item.name}] 매도 처리`;
+    document.getElementById('sell-note-id').value = id;
+    document.getElementById('sell-price').value = latestPrice;
+    document.getElementById('sell-memo').value = '';
+    document.getElementById('sell-modal').classList.add('open');
+  }
+
+  function confirmSell() {
+    const id = document.getElementById('sell-note-id').value;
+    const sellPrice = Number(document.getElementById('sell-price').value);
+    const sellMemo = document.getElementById('sell-memo').value.trim();
+    if (!sellPrice) return alert('매도가를 입력해 주세요.');
+
+    const notes = getNotes();
+    const idx = notes.findIndex(n => n.id === id);
+    if (idx > -1) {
+      notes[idx].status = 'closed';
+      notes[idx].sellPrice = sellPrice;
+      notes[idx].sellDate = marketDate || new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      if (sellMemo) notes[idx].memo = (notes[idx].memo ? notes[idx].memo + ' / ' : '') + sellMemo;
+      saveNotes(notes);
+    }
+    closeModal('sell-modal');
+  }
+
+  function deleteNote(id) {
+    if (!confirm('이 기록을 삭제할까요?')) return;
+    saveNotes(getNotes().filter(n => n.id !== id));
+  }
+
+  function requestNotificationPermission() {
+    if (!('Notification' in window)) return alert('이 브라우저는 시스템 알림을 지원하지 않습니다.');
+    Notification.requestPermission().then(p => {
+      alert(p === 'granted' ? '익절/손절 매도 알람이 활성화되었습니다.' : '알림 권한이 거부되었습니다.');
+    });
+  }
+
+  /* 핵심: 최신 종가 기준 익절/손절 매도 사인 체크 및 노트 렌더링 */
+  function checkAlarmsAndRenderNotes(triggerSystemAlert = false) {
+    const notes = getNotes();
+    const activeNotes = notes.filter(n => n.status === 'active');
+    const closedNotes = notes.filter(n => n.status === 'closed');
+
+    const alarms = [];
+    let totalActiveReturn = 0;
+
+    activeNotes.forEach(item => {
+      const curPrice = allPrices[item.ticker] || item.buyPrice;
+      const retPct = ((curPrice - item.buyPrice) / item.buyPrice) * 100;
+      totalActiveReturn += retPct;
+
+      if (item.targetPrice && curPrice >= item.targetPrice) {
+        alarms.push(`🔥 [익절 사인] ${item.name} (${curPrice.toLocaleString()}원 ≥ 목표 ${item.targetPrice.toLocaleString()}원)`);
+      } else if (item.stopPrice && curPrice <= item.stopPrice) {
+        alarms.push(`🚨 [손절 사인] ${item.name} (${curPrice.toLocaleString()}원 ≤ 손절 ${item.stopPrice.toLocaleString()}원)`);
+      }
+    });
+
+    // 상단 알람 배너 & 뱃지 업데이트
+    const badge = document.getElementById('alarm-count-badge');
+    const alarmBar = document.getElementById('sell-alarm-bar');
+    if (alarms.length > 0) {
+      badge.style.display = 'inline-block';
+      badge.innerText = alarms.length;
+      alarmBar.style.display = 'flex';
+      document.getElementById('sell-alarm-text').innerText = alarms.join('  |  ');
+
+      if (triggerSystemAlert && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification('KRX 퀀트 매도 사인 발생!', { body: alarms.join('\n'), icon: './icon.svg' });
+      }
+    } else {
+      badge.style.display = 'none';
+      alarmBar.style.display = 'none';
+    }
+
+    // 요약 카드
+    const avgActive = activeNotes.length ? (totalActiveReturn / activeNotes.length).toFixed(2) : '0.00';
+    const closedReturns = closedNotes.map(n => ((n.sellPrice - n.buyPrice) / n.buyPrice) * 100);
+    const avgClosed = closedReturns.length ? (closedReturns.reduce((a, b) => a + b, 0) / closedReturns.length).toFixed(2) : '0.00';
+
+    document.getElementById('note-summary').innerHTML = `
+      <div class="metric-box"><div class="metric-label">보유 종목</div><div class="metric-val">${activeNotes.length}종목</div></div>
+      <div class="metric-box"><div class="metric-label">보유 평균 수익률</div><div class="metric-val ${Number(avgActive) >= 0 ? 'up' : 'down'}">${Number(avgActive) > 0 ? '+' : ''}${avgActive}%</div></div>
+      <div class="metric-box"><div class="metric-label">매도 사인 발생</div><div class="metric-val up">${alarms.length}건</div></div>
+      <div class="metric-box"><div class="metric-label">매도 완료 평균</div><div class="metric-val ${Number(avgClosed) >= 0 ? 'up' : 'down'}">${Number(avgClosed) > 0 ? '+' : ''}${avgClosed}%</div></div>
+    `;
+
+    // 카드 목록 렌더링
+    const targetList = currentNoteTab === 'active' ? activeNotes : closedNotes;
+    const grid = document.getElementById('note-grid');
+    grid.innerHTML = '';
+
+    if (targetList.length === 0) {
+      grid.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem; padding:20px;">${currentNoteTab === 'active' ? '보유 중인 종목이 없습니다. 스크리너에서 종목을 골라 [+ 매수 기록]을 눌러보세요.' : '매도 완료된 기록이 없습니다.'}</p>`;
+      return;
+    }
+
+    targetList.forEach(item => {
+      const card = document.createElement('div');
+      if (item.status === 'active') {
+        const curPrice = allPrices[item.ticker] || item.buyPrice;
+        const hasLivePrice = Boolean(allPrices[item.ticker]);
+        const retPct = (((curPrice - item.buyPrice) / item.buyPrice) * 100).toFixed(2);
+        const isProfitHit = item.targetPrice && curPrice >= item.targetPrice;
+        const isLossHit = item.stopPrice && curPrice <= item.stopPrice;
+
+        card.className = 'note-card' + (isProfitHit ? ' signal-profit' : isLossHit ? ' signal-loss' : '');
+        card.innerHTML = `
+          <div class="stock-top">
+            <div><span class="stock-name">${item.name}</span><span class="stock-ticker">${item.ticker}</span></div>
+            <div class="stock-price ${Number(retPct) >= 0 ? 'up' : 'down'}">${Number(retPct) > 0 ? '+' : ''}${retPct}%</div>
+          </div>
+          ${isProfitHit ? '<div class="signal-tag profit">🔥 익절가 도달! 매도 사인</div>' : ''}
+          ${isLossHit ? '<div class="signal-tag loss">🚨 손절가 이탈! 기계적 매도 사인</div>' : ''}
+          <div class="note-prices">
+            <div><span class="metric-label">매수가 (${item.buyDate})</span><br><strong>${item.buyPrice.toLocaleString()}원</strong></div>
+            <div><span class="metric-label">최신 종가 ${hasLivePrice ? '' : '(미갱신)'}</span><br><strong>${curPrice.toLocaleString()}원</strong></div>
+            <div><span class="metric-label">목표 익절가</span><br><strong class="up">${item.targetPrice ? item.targetPrice.toLocaleString() + '원' : '-'}</strong></div>
+            <div><span class="metric-label">기계적 손절가</span><br><strong class="down">${item.stopPrice ? item.stopPrice.toLocaleString() + '원' : '-'}</strong></div>
+          </div>
+          <div style="font-size:0.8rem; color:#94a3b8;">수량: ${item.qty || 1}주 ${item.memo ? ' | ' + item.memo : ''}</div>
+          <div class="note-actions">
+            <button class="btn btn-outline btn-sm" onclick="openEditNoteModal('${item.id}')">✏️ 가격 수정</button>
+            <button class="btn btn-sell btn-sm" onclick="openSellModal('${item.id}')">💰 매도 처리</button>
+            <button class="btn btn-outline btn-sm" onclick="deleteNote('${item.id}')">삭제</button>
+          </div>
+        `;
+      } else {
+        const retPct = (((item.sellPrice - item.buyPrice) / item.buyPrice) * 100).toFixed(2);
+        const profitKrw = (item.sellPrice - item.buyPrice) * (item.qty || 1);
+        card.className = 'note-card';
+        card.innerHTML = `
+          <div class="stock-top">
+            <div><span class="stock-name">${item.name}</span><span class="stock-ticker">${item.ticker}</span></div>
+            <div class="stock-price ${Number(retPct) >= 0 ? 'up' : 'down'}">${Number(retPct) > 0 ? '+' : ''}${retPct}%</div>
+          </div>
+          <div class="note-prices">
+            <div><span class="metric-label">매수가 (${item.buyDate})</span><br><strong>${item.buyPrice.toLocaleString()}원</strong></div>
+            <div><span class="metric-label">매도가 (${item.sellDate})</span><br><strong>${item.sellPrice.toLocaleString()}원</strong></div>
+          </div>
+          <div style="font-size:0.82rem; color:#94a3b8;">실현손익: <strong class="${profitKrw >= 0 ? 'up' : 'down'}">${profitKrw > 0 ? '+' : ''}${profitKrw.toLocaleString()}원</strong> (${item.qty || 1}주) ${item.memo ? ' | ' + item.memo : ''}</div>
+          <div class="note-actions">
+            <button class="btn btn-outline btn-sm" onclick="deleteNote('${item.id}')">기록 삭제</button>
+          </div>
+        `;
+      }
+      grid.appendChild(card);
+    });
   }
 
   async function triggerDataUpdate() {
@@ -359,7 +738,7 @@
     const btn = document.getElementById('refresh-btn');
     const banner = document.getElementById('update-banner');
     btn.disabled = true;
-    btn.innerText = '⏳ 수집 요청 중...';
+    btn.innerText = '⏳ 요청 중...';
     banner.style.display = 'block';
     banner.innerText = 'GitHub 서버에 최신 주가 데이터 수집을 요청하고 있습니다...';
 
@@ -374,17 +753,12 @@
         },
         body: JSON.stringify({ ref: 'main' })
       });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || `HTTP ${res.status} 오류 (토큰 권한을 확인하세요)`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status} 오류`);
 
       const prevUpdated = lastUpdatedAt;
-      banner.innerText = '✅ 최신 데이터 수집이 시작되었습니다! 완료까지 약 1~2분 걸리며, 끝나면 자동으로 화면이 갱신됩니다.';
-      btn.innerText = '⏳ 수집 중 (1~2분)...';
+      banner.innerText = '✅ 최신 데이터 수집 시작! 약 1~2분 뒤 자동으로 화면과 주식노트가 갱신됩니다.';
+      btn.innerText = '⏳ 수집 중...';
 
-      // 15초마다 새 데이터 반영 여부 체크 (최대 4분)
       let attempts = 0;
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(async () => {
@@ -396,33 +770,30 @@
             if (json.updated_at && json.updated_at !== prevUpdated) {
               clearInterval(pollTimer);
               await loadData();
-              banner.innerText = `🎉 최신 데이터(${json.market_date})로 업데이트가 완료되었습니다!`;
+              banner.innerText = `🎉 최신 데이터(${json.market_date}) 업데이트 완료!`;
               btn.disabled = false;
-              btn.innerText = '🔄 데이터 즉시 갱신';
+              btn.innerText = '🔄 갱신';
               setTimeout(() => { banner.style.display = 'none'; }, 5000);
               return;
             }
           }
         } catch (_) {}
-
         if (attempts >= 16) {
           clearInterval(pollTimer);
-          banner.innerText = '수집은 백그라운드에서 진행 중입니다. 잠시 후 페이지를 새로고침해 주세요.';
           btn.disabled = false;
-          btn.innerText = '🔄 데이터 즉시 갱신';
+          btn.innerText = '🔄 갱신';
         }
       }, 15000);
-
     } catch (err) {
-      banner.innerText = `❌ 갱신 요청 실패: ${err.message}`;
+      banner.innerText = `❌ 갱신 실패: ${err.message}`;
       btn.disabled = false;
-      btn.innerText = '🔄 데이터 즉시 갱신';
+      btn.innerText = '🔄 갱신';
     }
   }
 
   function filterStocks(strategy, btn) {
     currentFilter = strategy;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#view-screener .tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderStockList();
   }
@@ -430,6 +801,7 @@
   function renderStockList() {
     const listEl = document.getElementById('stock-list');
     listEl.innerHTML = '';
+    const heldTickers = new Set(getNotes().filter(n => n.status === 'active').map(n => n.ticker));
 
     const filtered = currentFilter === 'ALL'
       ? allStocks
@@ -447,10 +819,13 @@
       const sign = stock.change_pct > 0 ? '+' : '';
       const valEok = Math.round(stock.trading_value_krw / 100000000).toLocaleString();
 
-      const badgesHtml = stock.strategies.map(st => {
+      let badgesHtml = stock.strategies.map(st => {
         const info = STRATEGY_LABELS[st] || { text: st, cls: '' };
         return `<span class="badge ${info.cls}">${info.text}</span>`;
       }).join('');
+      if (heldTickers.has(stock.ticker)) {
+        badgesHtml += `<span class="badge badge-held">★ 보유중</span>`;
+      }
 
       div.innerHTML = `
         <div class="stock-top">
@@ -471,7 +846,6 @@
   function selectStock(stock) {
     selectedStock = stock;
     renderStockList();
-
     document.getElementById('detail-name').innerText = stock.name;
     document.getElementById('detail-ticker').innerText = stock.ticker;
     document.getElementById('detail-badges').innerHTML = stock.strategies.map(st => {
@@ -479,8 +853,7 @@
       return `<span class="badge ${info.cls}">${info.text}</span>`;
     }).join('');
 
-    const m = stock.metrics;
-    const lv = stock.levels;
+    const m = stock.metrics, lv = stock.levels;
     document.getElementById('metrics-grid').innerHTML = `
       <div class="metric-box"><div class="metric-label">현재가 (종가)</div><div class="metric-val">${stock.close.toLocaleString()}원</div></div>
       <div class="metric-box"><div class="metric-label">RSI (14일)</div><div class="metric-val">${m.rsi14}</div></div>
@@ -489,7 +862,6 @@
       <div class="metric-box"><div class="metric-label">1차 목표가</div><div class="metric-val up">${lv.target_1.toLocaleString()}원</div></div>
       <div class="metric-box"><div class="metric-label">기계적 손절가</div><div class="metric-val down">${lv.stop_loss.toLocaleString()}원</div></div>
     `;
-
     renderChart(stock);
     document.getElementById('ai-output').innerText =
       `[${stock.name}] 선택됨. [AI 매매 전략 분석] 버튼을 눌러 맞춤 매매 시나리오를 확인하세요.`;
@@ -501,40 +873,23 @@
     container.innerHTML = '';
 
     chart = LightweightCharts.createChart(container, {
-      width: container.clientWidth,
-      height: container.clientHeight,
+      width: container.clientWidth, height: container.clientHeight,
       layout: { background: { color: '#0b1120' }, textColor: '#94a3b8' },
       grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
       crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-      rightPriceScale: { borderColor: '#334155' },
-      timeScale: { borderColor: '#334155' }
+      rightPriceScale: { borderColor: '#334155' }, timeScale: { borderColor: '#334155' }
     });
 
     const candleSeries = chart.addCandlestickSeries({
-      upColor: '#ef4444', downColor: '#3b82f6',
-      borderVisible: false, wickUpColor: '#ef4444', wickDownColor: '#3b82f6'
+      upColor: '#ef4444', downColor: '#3b82f6', borderVisible: false, wickUpColor: '#ef4444', wickDownColor: '#3b82f6'
     });
-
-    candleSeries.setData(stock.chart.map(d => ({
-      time: d.time, open: d.open, high: d.high, low: d.low, close: d.close
-    })));
-
-    candleSeries.createPriceLine({
-      price: stock.levels.target_1, color: '#ef4444', lineWidth: 2,
-      lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '1차 목표가'
-    });
-    candleSeries.createPriceLine({
-      price: stock.levels.stop_loss, color: '#3b82f6', lineWidth: 2,
-      lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '손절가'
-    });
+    candleSeries.setData(stock.chart.map(d => ({ time: d.time, open: d.open, high: d.high, low: d.low, close: d.close })));
+    candleSeries.createPriceLine({ price: stock.levels.target_1, color: '#ef4444', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '1차 목표가' });
+    candleSeries.createPriceLine({ price: stock.levels.stop_loss, color: '#3b82f6', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '손절가' });
 
     const volumeSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: '' });
     volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
-    volumeSeries.setData(stock.chart.map(d => ({
-      time: d.time, value: d.volume,
-      color: d.close >= d.open ? 'rgba(239, 68, 68, 0.35)' : 'rgba(59, 130, 246, 0.35)'
-    })));
-
+    volumeSeries.setData(stock.chart.map(d => ({ time: d.time, value: d.volume, color: d.close >= d.open ? 'rgba(239, 68, 68, 0.35)' : 'rgba(59, 130, 246, 0.35)' })));
     chart.timeScale().fitContent();
 
     chartResizeObserver = new ResizeObserver(entries => {
@@ -548,38 +903,28 @@
   async function runAiConsulting() {
     if (!selectedStock) return alert('먼저 종목을 선택해 주세요.');
     const apiKey = localStorage.getItem('gemini_api_key');
-    if (!apiKey) {
-      alert('먼저 [⚙️ 설정]에서 Gemini API 키를 입력해 주세요.');
-      openSettings();
-      return;
-    }
+    if (!apiKey) { alert('먼저 [⚙️ 설정]에서 Gemini API 키를 입력해 주세요.'); openSettings(); return; }
 
     const outputEl = document.getElementById('ai-output');
     const btn = document.getElementById('ai-run-btn');
     btn.disabled = true;
     outputEl.innerText = `[${selectedStock.name}] 기술적 지표와 차트 패턴을 분석하고 있습니다...`;
 
-    const prompt = `
-당신은 한국 주식 시장 단타 및 단기 스윙 전문 퀀트 트레이더입니다.
+    const prompt = `당신은 한국 주식 시장 단타 및 단기 스윙 전문 퀀트 트레이더입니다.
 아래 종목의 일봉 데이터를 바탕으로 다음 영업일 실전 매매 컨설팅 리포트를 작성해 주세요.
-
-[종목 정보]
 - 종목명: ${selectedStock.name} (${selectedStock.ticker})
-- 현재가(종가): ${selectedStock.close.toLocaleString()}원 (등락률: ${selectedStock.change_pct}%)
-- 포착된 대가 전략: ${selectedStock.strategies.join(', ')}
-- RSI(14): ${selectedStock.metrics.rsi14}
-- 20일 평균 대비 거래량 배수: ${selectedStock.metrics.vol_ratio}배
+- 현재가: ${selectedStock.close.toLocaleString()}원 (${selectedStock.change_pct}%)
+- 전략: ${selectedStock.strategies.join(', ')}
+- RSI(14): ${selectedStock.metrics.rsi14} / 거래량 배수: ${selectedStock.metrics.vol_ratio}배
 - 20일선: ${selectedStock.metrics.ma20.toLocaleString()}원 / 50일선: ${selectedStock.metrics.ma50.toLocaleString()}원
-- 래리 윌리엄스 익일 변동성 돌파 기준폭: 익일 시가 + ${selectedStock.metrics.williams_k_offset.toLocaleString()}원
-- 시스템 산출 1차 목표가: ${selectedStock.levels.target_1.toLocaleString()}원
-- 시스템 산출 기계적 손절가: ${selectedStock.levels.stop_loss.toLocaleString()}원
+- 래리 윌리엄스 돌파폭: 익일 시가 + ${selectedStock.metrics.williams_k_offset.toLocaleString()}원
+- 1차 목표가: ${selectedStock.levels.target_1.toLocaleString()}원 / 손절가: ${selectedStock.levels.stop_loss.toLocaleString()}원
 
-[출력 형식 - 간결하고 실전적으로 작성]
-1. 포착 전략 해석: 핵심 근거 2줄
-2. 익일 진입 시나리오: 시가 갭상승/보합/갭하락 시 구체적 대응 기준
-3. 익절 및 손절 원칙: 분할 익절 구간과 기계적 손절 원칙
-4. 주의할 리스크: 현재 지표상 경계할 점 1~2가지
-`;
+[출력 형식]
+1. 포착 전략 해석 (핵심 근거 2줄)
+2. 익일 진입 시나리오 (갭상승/보합/갭하락 대응)
+3. 익절 및 손절 원칙
+4. 주의할 리스크`;
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
